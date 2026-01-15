@@ -1,0 +1,36 @@
+Private Sub Workbook_SheetSelectionChange(ByVal Sh As Object, ByVal Target As Range)
+    ' Check if the clicked cell is in column H and not empty
+    If Target.Column = 8 And Target.Cells.Count = 1 Then ' Column H = 8
+        If Not IsEmpty(Target.Value) Then
+            Dim cellValue As String
+            Dim pdfPath As String
+            Dim pageNumber As String
+            Dim edgeCommand As String
+            Dim shellObj As Object
+            
+            cellValue = Target.Value
+            
+            ' Check if cell contains PDF path with #page= anchor
+            If InStr(cellValue, ".pdf#page=") > 0 Then
+                ' Split the path and page number
+                Dim parts() As String
+                parts = Split(cellValue, "#page=")
+                pdfPath = parts(0)
+                pageNumber = parts(1)
+                
+                ' Convert backslashes to forward slashes for URL format
+                pdfPath = Replace(pdfPath, "\", "/")
+                
+                ' Build Edge command
+                edgeCommand = "msedge ""file:///" & pdfPath & "#page=" & pageNumber & """"
+                edgeCommand = """C:\Program Files\Google\Chrome\Application\chrome.exe"" ""file:///" & pdfPath & "#page=" & pageNumber & """"
+                ' Execute command
+                Set shellObj = CreateObject("WScript.Shell")
+                shellObj.Run edgeCommand, 1, False
+                
+                ' Optional: Show message
+                ' MsgBox "Opening " & pdfPath & " at page " & pageNumber
+            End If
+        End If
+    End If
+End Sub

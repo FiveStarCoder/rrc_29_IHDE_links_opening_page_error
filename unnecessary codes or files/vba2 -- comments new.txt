@@ -1,0 +1,42 @@
+Private Sub Workbook_SheetSelectionChange(ByVal Sh As Object, ByVal Target As Range)
+    ' Check if the clicked cell is in column H
+    If Target.Column = 8 And Target.Cells.Count = 1 Then
+        
+        On Error Resume Next
+        Dim cellNote As String
+        Dim pdfPath As String
+        Dim pageNumber As String
+        Dim chromeCommand As String
+        
+        ' Option 1: Store the PDF path in the cell's Comment/Note
+        If Not Target.Comment Is Nothing Then
+            cellNote = Target.Comment.Text
+            
+            If InStr(cellNote, ".pdf#page=") > 0 Then
+                Dim parts() As String
+                parts = Split(cellNote, "#page=")
+                pdfPath = Replace(parts(0), "\", "/")
+                pageNumber = parts(1)
+                
+                chromeCommand = """C:\Program Files\Google\Chrome\Application\chrome.exe"" ""file:///" & pdfPath & "#page=" & pageNumber & """"
+                CreateObject("WScript.Shell").Run chromeCommand, 1, False
+            End If
+        
+        ' Option 2: Store the PDF path in a hidden column (e.g., Column Z)
+        ElseIf Sh.Cells(Target.Row, 26).Value <> "" Then ' Column Z = 26
+            cellNote = Sh.Cells(Target.Row, 26).Value
+            
+            If InStr(cellNote, ".pdf#page=") > 0 Then
+                Dim parts2() As String
+                parts2 = Split(cellNote, "#page=")
+                pdfPath = Replace(parts2(0), "\", "/")
+                pageNumber = parts2(1)
+                
+                chromeCommand = """C:\Program Files\Google\Chrome\Application\chrome.exe"" ""file:///" & pdfPath & "#page=" & pageNumber & """"
+                CreateObject("WScript.Shell").Run chromeCommand, 1, False
+            End If
+        End If
+        
+        On Error GoTo 0
+    End If
+End Sub
